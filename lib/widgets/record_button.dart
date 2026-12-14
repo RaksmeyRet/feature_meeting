@@ -17,8 +17,8 @@ class RecordButton extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColors.background.withOpacity(0),
-            Colors.white.withOpacity(0.8),
+            AppColors.background.withValues(alpha: 0),
+            Colors.white.withValues(alpha: 0.8),
           ],
         ),
       ),
@@ -32,7 +32,7 @@ class RecordButton extends StatelessWidget {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),

@@ -10,5 +10,8 @@ class AppColors {
   static const textSecondary = Color(0xFF9A9A9A);
   static const divider = Color(0xFFDEDEDE);
   static const badgeBg = Color(0xFFEAF0FD);
+  static const success = Color(0xFF22A06B);
+  static const wave = Color(0xFFF26B5E);
+  static const recordingDot = Color(0xFFFF6B6B);
   static const dashedBorder = Color(0xFFBCD4F5);
 }

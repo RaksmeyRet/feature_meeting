@@ -28,7 +28,7 @@ class RecordingsController extends GetxController {
         title: 'Voice 006',
         subtitle: 'ឥឡូវនេះ',
         duration: Duration(seconds: 6),
-        isUploaded: true,
+        status: UploadStatus.uploaded,
       ),
       RecordingModel(
         id: '2',
@@ -79,18 +79,37 @@ class RecordingsController extends GetxController {
       recordings.removeWhere((r) => r.id == id);
 
   void onUploadTap() {
-    // TODO: open file picker
+    Get.snackbar(
+      'Upload',
+      'No audio file is selected.',
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
-  void onRecordTap() {
-    // TODO: navigate to record screen
+  void onRecordTap() => Get.toNamed('/record');
+
+  /// Called by the record screen when the user stops recording.
+  void addRecording(Duration duration) {
+    recordings.insert(
+      0,
+      RecordingModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: 'New Recording',
+        subtitle: 'ឥឡូវនេះ',
+        duration: duration,
+      ),
+    );
   }
 
   void onItemTap(RecordingModel item) {
     if (isSelecting.value) {
       toggleSelected(item.id);
     } else {
-      // TODO: open recording detail / player
+      Get.snackbar(
+        item.title,
+        '${item.durationLabel} - ${item.subtitle}',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 }
