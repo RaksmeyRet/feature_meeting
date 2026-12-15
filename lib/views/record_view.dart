@@ -65,11 +65,17 @@ class RecordView extends GetView<RecordController> {
                         () => PausePillButton(
                           isPaused: controller.isPaused.value,
                           onTap: controller.togglePause,
+                          enabled: controller.isReady.value,
                         ),
                       ),
                     ),
                   ),
-                  StopButton(onTap: controller.stop),
+                  Obx(
+                    () => StopButton(
+                      onTap: controller.stop,
+                      enabled: controller.isReady.value,
+                    ),
+                  ),
                   const Expanded(child: SizedBox.shrink()),
                 ],
               ),
@@ -116,15 +122,18 @@ class _TopBar extends StatelessWidget {
             ),
             child: Obx(() {
               final paused = controller.isPaused.value;
-              final color =
-                  paused ? AppColors.textSecondary : AppColors.recordingDot;
+              final color = paused
+                  ? AppColors.textSecondary
+                  : AppColors.recordingDot;
               return Row(
                 children: [
                   Container(
                     width: 12,
                     height: 12,
-                    decoration:
-                        BoxDecoration(color: color, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Text(

@@ -5,11 +5,22 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 import 'package:meeting_feature/main.dart';
+import 'package:meeting_feature/services/audio_recording_service.dart';
+import 'package:meeting_feature/widgets/record_button.dart';
+import 'package:meeting_feature/widgets/record_controls.dart';
 
 void main() {
+  setUp(() async {
+    Get.reset();
+  });
+
   testWidgets('Recordings screen loads', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pump();
@@ -17,4 +28,79 @@ void main() {
     expect(find.text('All Recordings'), findsOneWidget);
     expect(find.text('UPLOADED'), findsOneWidget);
   });
+
+  testWidgets('Stopping recording shows its summary after processing', (
+    WidgetTester tester,
+  ) async {
+    Get.put<AudioRecordingService>(_FakeAudioRecordingService());
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(RecordButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(StopButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('កំពុងដំណើរការ...'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ការសង្ខេបសំឡេង'), findsOneWidget);
+    expect(find.text('New Recording'), findsOneWidget);
+  });
+
+  testWidgets('Editing a recording title updates the list', (
+    WidgetTester tester,
+  ) async {
+    Get.put<AudioRecordingService>(_FakeAudioRecordingService());
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(RecordButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(StopButton));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('រក្សាទុក'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Team meeting');
+    await tester.tap(find.text('រក្សាទុក'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Team meeting'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Team meeting'), findsOneWidget);
+  });
+}
+
+class _FakeAudioRecordingService implements AudioRecordingService {
+  final _amplitudes = StreamController<double>.broadcast();
+
+  @override
+  Stream<double> get amplitudeChanges => _amplitudes.stream;
+
+  @override
+  Future<void> cancel() async {}
+
+  @override
+  Future<void> dispose() => _amplitudes.close();
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<String?> stop() async => 'blob:http://localhost/test-recording.wav';
 }

@@ -75,8 +75,18 @@ class RecordingsController extends GetxController {
   }
 
   // ---- Actions ----
-  void deleteRecording(String id) =>
-      recordings.removeWhere((r) => r.id == id);
+  void deleteRecording(String id) => recordings.removeWhere((r) => r.id == id);
+
+  bool renameRecording(String id, String title) {
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) return false;
+
+    final index = recordings.indexWhere((recording) => recording.id == id);
+    if (index == -1) return false;
+
+    recordings[index] = recordings[index].copyWith(title: trimmedTitle);
+    return true;
+  }
 
   void onUploadTap() {
     Get.snackbar(
@@ -89,16 +99,16 @@ class RecordingsController extends GetxController {
   void onRecordTap() => Get.toNamed('/record');
 
   /// Called by the record screen when the user stops recording.
-  void addRecording(Duration duration) {
-    recordings.insert(
-      0,
-      RecordingModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        title: 'New Recording',
-        subtitle: 'ឥឡូវនេះ',
-        duration: duration,
-      ),
+  RecordingModel addRecording(Duration duration, {required String audioPath}) {
+    final recording = RecordingModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      title: 'New Recording',
+      subtitle: 'ឥឡូវនេះ',
+      duration: duration,
+      audioPath: audioPath,
     );
+    recordings.insert(0, recording);
+    return recording;
   }
 
   void onItemTap(RecordingModel item) {

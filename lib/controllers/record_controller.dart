@@ -1,22 +1,29 @@
 import 'dart:async';
-import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
+import '../services/audio_recording_service.dart';
 import 'recordings_controller.dart';
 
 class RecordController extends GetxController {
   static const barCount = 46;
 
+  RecordController({required AudioRecordingService audioRecordingService})
+    : _audioRecordingService = audioRecordingService;
+
   final elapsed = Duration.zero.obs;
   final isPaused = false.obs;
-  final amplitudes = List<double>.filled(barCount, 0.1).obs; // 0.0 - 1.0
+  final isReady = false.obs;
+  final amplitudes = List<double>.filled(barCount, 0.1).obs;
 
   final RecordingsController _list = Get.find<RecordingsController>();
-  final _rand = Random();
+  final AudioRecordingService _audioRecordingService;
 
+  final Stopwatch _stopwatch = Stopwatch();
   Timer? _clock;
-  Timer? _wave;
+  StreamSubscription<double>? _amplitudeSubscription;
+  bool _hasFinished = false;
 
   String get timeLabel {
     final m = elapsed.value.inMinutes.toString().padLeft(2, '0');
@@ -27,44 +34,117 @@ class RecordController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _start();
+    unawaited(_start());
   }
 
-  void _start() {
-    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!isPaused.value) elapsed.value += const Duration(seconds: 1);
-    });
+  Future<void> _start() async {
+    try {
+      await _audioRecordingService.start();
+      if (_hasFinished) {
+        await _audioRecordingService.cancel();
+        return;
+      }
 
-    // MOCK waveform. Replace with real mic amplitude
-    // (e.g. `record` package -> onAmplitudeChanged).
-    _wave = Timer.periodic(const Duration(milliseconds: 90), (_) {
-      if (isPaused.value) return;
-      final next = 0.15 + _rand.nextDouble() * 0.85;
-      amplitudes.assignAll([...amplitudes.skip(1), next]);
-    });
+      isReady.value = true;
+      _stopwatch.start();
+      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+        elapsed.value = _stopwatch.elapsed;
+      });
+      _amplitudeSubscription = _audioRecordingService.amplitudeChanges.listen(
+        _updateAmplitudes,
+        onError: (Object error, StackTrace stackTrace) {
+          _showError('Microphone error', error);
+        },
+      );
+    } catch (error) {
+      _hasFinished = true;
+      Get.back();
+      _showError('Could not start recording', error);
+    }
   }
 
-  void togglePause() => isPaused.toggle();
+  void _updateAmplitudes(double value) {
+    if (isPaused.value) return;
+    amplitudes.assignAll([...amplitudes.skip(1), value]);
+  }
 
-  void stop() {
+  Future<void> togglePause() async {
+    if (!isReady.value || _hasFinished) return;
+    try {
+      if (isPaused.value) {
+        await _audioRecordingService.resume();
+        _stopwatch.start();
+      } else {
+        await _audioRecordingService.pause();
+        _stopwatch.stop();
+      }
+      isPaused.toggle();
+    } catch (error) {
+      _showError('Could not update recording', error);
+    }
+  }
+
+  Future<void> stop() async {
+    if (_hasFinished || !isReady.value) return;
+    _hasFinished = true;
+    _stopwatch.stop();
+    elapsed.value = _stopwatch.elapsed;
     _stopTimers();
-    _list.addRecording(elapsed.value);
-    Get.back();
+
+    try {
+      final audioPath = await _audioRecordingService.stop();
+      if (audioPath == null || audioPath.isEmpty) {
+        throw StateError('The audio recorder did not return a recording.');
+      }
+      final recording = _list.addRecording(elapsed.value, audioPath: audioPath);
+      Get.offNamed('/processing', arguments: recording);
+    } catch (error) {
+      Get.back();
+      _showError('Could not save recording', error);
+    }
   }
 
-  void cancel() {
+  Future<void> cancel() async {
+    if (_hasFinished) return;
+    _hasFinished = true;
+    _stopwatch.stop();
     _stopTimers();
-    Get.back();
+
+    try {
+      await _audioRecordingService.cancel();
+    } catch (error) {
+      _showError('Could not cancel recording', error);
+    } finally {
+      Get.back();
+    }
   }
 
   void _stopTimers() {
     _clock?.cancel();
-    _wave?.cancel();
+    _clock = null;
+    unawaited(_amplitudeSubscription?.cancel());
+    _amplitudeSubscription = null;
+  }
+
+  void _showError(String title, Object error) {
+    Get.snackbar(title, '$error', snackPosition: SnackPosition.BOTTOM);
   }
 
   @override
   void onClose() {
     _stopTimers();
+    unawaited(_disposeAudioService());
     super.onClose();
+  }
+
+  Future<void> _disposeAudioService() async {
+    try {
+      if (!_hasFinished && isReady.value) {
+        await _audioRecordingService.cancel();
+      }
+      await _audioRecordingService.dispose();
+    } catch (error) {
+      debugPrint('Failed to close audio recording service: $error');
+    }
   }
 }

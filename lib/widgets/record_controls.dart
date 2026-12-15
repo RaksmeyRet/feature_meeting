@@ -7,10 +7,12 @@ class PausePillButton extends StatelessWidget {
     super.key,
     required this.isPaused,
     required this.onTap,
+    this.enabled = true,
   });
 
   final bool isPaused;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +20,7 @@ class PausePillButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         GestureDetector(
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           child: Container(
             width: 80,
             height: 80,
@@ -44,14 +46,15 @@ class PausePillButton extends StatelessWidget {
 }
 
 class StopButton extends StatelessWidget {
-  const StopButton({super.key, required this.onTap});
+  const StopButton({super.key, required this.onTap, this.enabled = true});
 
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: Container(
         width: 126,
         height: 126,
