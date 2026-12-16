@@ -22,12 +22,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = GoogleFonts.notoSansKhmerTextTheme();
+
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Recordings',
       theme: ThemeData(
         useMaterial3: true,
-        textTheme: GoogleFonts.robotoSerifTextTheme(),
+        textTheme: textTheme,
+        primaryTextTheme: textTheme,
       ),
       initialRoute: '/recordings',
       getPages: [

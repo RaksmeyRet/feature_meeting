@@ -41,7 +41,7 @@ class UploadBanner extends StatelessWidget {
                   const SizedBox(width: 14),
                   const Expanded(
                     child: Text(
-                      'បង្ហោះឯកសារសំឡេង',
+                      'Upload audio file',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,

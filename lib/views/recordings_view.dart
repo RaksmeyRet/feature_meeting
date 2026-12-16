@@ -21,6 +21,15 @@ class RecordingsView extends GetView<RecordingsController> {
             children: [
               const RecordingsHeader(),
               UploadBanner(onTap: controller.onUploadTap),
+              const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                child: Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColors.divider,
+                ),
+              ),
               const SizedBox(height: 8),
               Expanded(
                 child: ListView.builder(

@@ -10,56 +10,43 @@ class RecordingsHeader extends GetView<RecordingsController> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           IconButton(
             onPressed: Get.back,
-            icon: const Icon(Icons.chevron_left, size: 30),
+            icon: const Icon(Icons.chevron_left, size: 28),
             color: AppColors.textPrimary,
             padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+            constraints: const BoxConstraints.tightFor(width: 36, height: 40),
           ),
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: Obx(
-                      () => controller.isSearching.value
-                          ? TextField(
-                              autofocus: true,
-                              onChanged: controller.onSearchChanged,
-                              decoration: const InputDecoration(
-                                hintText: 'Search recordings',
-                                border: InputBorder.none,
-                              ),
-                            )
-                          : const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'All Recordings',
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  _CircleButton(
-                    icon: Icons.search,
-                    onTap: controller.toggleSearch,
-                  ),
-                ],
+              child: Obx(
+                () => controller.isSearching.value
+                    ? TextField(
+                        autofocus: true,
+                        onChanged: controller.onSearchChanged,
+                        decoration: const InputDecoration(
+                          hintText: 'Search recordings',
+                          border: InputBorder.none,
+                        ),
+                      )
+                    : const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'All Recordings',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
@@ -70,6 +57,8 @@ class RecordingsHeader extends GetView<RecordingsController> {
               onTap: controller.toggleSelectMode,
             ),
           ),
+          const SizedBox(width: 4),
+          _CircleButton(icon: Icons.search, onTap: controller.toggleSearch),
         ],
       ),
     );
@@ -91,9 +80,9 @@ class _CircleButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, color: AppColors.textPrimary, size: 22),
+          width: 40,
+          height: 40,
+          child: Icon(icon, color: AppColors.textPrimary, size: 20),
         ),
       ),
     );
@@ -115,12 +104,12 @@ class _PillButton extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 38,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           child: Text(
             label,
-            style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
           ),
         ),
       ),
