@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../services/audio_recording_service.dart';
 import 'recordings_controller.dart';
@@ -47,8 +48,11 @@ class RecordController extends GetxController {
 
       isReady.value = true;
       _stopwatch.start();
-      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-        elapsed.value = _stopwatch.elapsed;
+      _clock = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        final currentElapsed = _stopwatch.elapsed;
+        if (currentElapsed.inSeconds != elapsed.value.inSeconds) {
+          elapsed.value = currentElapsed;
+        }
       });
       _amplitudeSubscription = _audioRecordingService.amplitudeChanges.listen(
         _updateAmplitudes,
@@ -59,8 +63,39 @@ class RecordController extends GetxController {
     } catch (error) {
       _hasFinished = true;
       Get.back();
-      _showError('Could not start recording', error);
+      if (error is MicrophonePermissionDeniedException) {
+        _showMicrophonePermissionDialog();
+      } else {
+        _showError('Could not start recording', error);
+      }
     }
+  }
+
+  void _showMicrophonePermissionDialog() {
+    Get.dialog<void>(
+      AlertDialog(
+        title: const Text('Microphone permission needed'),
+        content: const Text(
+          'Allow microphone access in your app settings to record audio.',
+        ),
+        actions: [
+          TextButton(onPressed: Get.back, child: const Text('Not now')),
+          TextButton(
+            onPressed: () async {
+              Get.back();
+              final opened = await openAppSettings();
+              if (!opened) {
+                _showError(
+                  'Could not open settings',
+                  'Allow microphone access in Android app settings.',
+                );
+              }
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _updateAmplitudes(double value) {

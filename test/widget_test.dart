@@ -29,6 +29,39 @@ void main() {
     expect(find.text('UPLOADED'), findsOneWidget);
   });
 
+  testWidgets('Recording button is hidden while searching', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pump();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(RecordButton), findsNothing);
+  });
+
+  testWidgets('Selected recordings can be deleted in bulk', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Select'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Voice 006'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete selected (1)'), findsOneWidget);
+    await tester.tap(find.text('Delete selected (1)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voice 006'), findsNothing);
+    expect(find.text('Street 1986').first, findsOneWidget);
+    expect(find.text('Select'), findsOneWidget);
+  });
+
   testWidgets('Stopping recording shows its summary after processing', (
     WidgetTester tester,
   ) async {
@@ -48,6 +81,24 @@ void main() {
 
     expect(find.text('ការសង្ខេបសំឡេង'), findsOneWidget);
     expect(find.text('New Recording'), findsOneWidget);
+  });
+
+  testWidgets('Denied microphone permission offers app settings', (
+    WidgetTester tester,
+  ) async {
+    Get.put<AudioRecordingService>(
+      _FakeAudioRecordingService(
+        startError: const MicrophonePermissionDeniedException(),
+      ),
+    );
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(RecordButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Microphone permission needed'), findsOneWidget);
+    expect(find.text('Open Settings'), findsOneWidget);
   });
 
   testWidgets('Editing a recording title updates the list', (
@@ -81,7 +132,10 @@ void main() {
 }
 
 class _FakeAudioRecordingService implements AudioRecordingService {
+  _FakeAudioRecordingService({this.startError});
+
   final _amplitudes = StreamController<double>.broadcast();
+  final Object? startError;
 
   @override
   Stream<double> get amplitudeChanges => _amplitudes.stream;
@@ -99,7 +153,9 @@ class _FakeAudioRecordingService implements AudioRecordingService {
   Future<void> resume() async {}
 
   @override
-  Future<void> start() async {}
+  Future<void> start() async {
+    if (startError != null) throw startError!;
+  }
 
   @override
   Future<String?> stop() async => 'blob:http://localhost/test-recording.wav';

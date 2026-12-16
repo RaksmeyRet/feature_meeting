@@ -25,7 +25,11 @@ class RecordingsView extends GetView<RecordingsController> {
               Expanded(
                 child: ListView.builder(
                   padding: EdgeInsets.only(
-                    bottom: controller.isSelecting.value ? 70 : 160,
+                    bottom: controller.isSelecting.value
+                        ? 70
+                        : controller.isSearching.value
+                        ? 16
+                        : 160,
                   ),
                   itemCount: controller.filtered.length,
                   itemBuilder: (context, index) {
@@ -38,8 +42,41 @@ class RecordingsView extends GetView<RecordingsController> {
           ),
         ),
       ),
+      bottomNavigationBar: Obx(
+        () => controller.isSelecting.value
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: SizedBox(
+                    height: 52,
+                    child: ElevatedButton.icon(
+                      onPressed: controller.selectedIds.isEmpty
+                          ? null
+                          : controller.deleteSelected,
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(
+                        controller.selectedIds.isEmpty
+                            ? 'Delete selected'
+                            : 'Delete selected (${controller.selectedIds.length})',
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.danger,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: AppColors.divider,
+                        disabledForegroundColor: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: RecordButton(onTap: controller.onRecordTap),
+      floatingActionButton: Obx(
+        () => controller.isSelecting.value || controller.isSearching.value
+            ? const SizedBox.shrink()
+            : RecordButton(onTap: controller.onRecordTap),
+      ),
     );
   }
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../controllers/recordings_controller.dart';
@@ -45,7 +44,7 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(28, 12, 28, 32),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             Row(
               children: [
@@ -60,12 +59,16 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
                   ),
                 ),
                 const Expanded(
-                  child: Text(
-                    'ការសង្ខេបសំឡេង',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'ការសង្ខេបសំឡេង',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -73,14 +76,14 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
                   icon: Icons.edit_outlined,
                   onPressed: _toggleTitleEdit,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 _HeaderAction(
                   icon: Icons.ios_share_rounded,
                   onPressed: () => _showUnavailable('Share'),
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 20),
             if (_isEditingTitle)
               Row(
                 children: [
@@ -95,8 +98,8 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
                       decoration: InputDecoration(
                         counterText: '',
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 16,
+                          horizontal: 16,
+                          vertical: 14,
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
@@ -114,23 +117,23 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
                         ),
                       ),
                       style: const TextStyle(
-                        fontSize: 25,
+                        fontSize: 22,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   SizedBox(
-                    height: 54,
+                    height: 48,
                     child: FilledButton(
                       onPressed: _saveTitle,
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.navy,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       child: const Text('រក្សាទុក'),
@@ -142,31 +145,31 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
               Text(
                 _title,
                 style: const TextStyle(
-                  fontSize: 34,
+                  fontSize: 30,
                   height: 1.15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               recording.subtitle,
               style: const TextStyle(
-                fontSize: 17,
-                color: AppColors.textPrimary,
+                fontSize: 15,
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 20),
             _PlaybackCard(
               duration: recording.duration,
               audioPath: recording.audioPath,
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             _DetailTabs(
               selectedIndex: _selectedTab,
               onChanged: (index) => setState(() => _selectedTab = index),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Text(
               _selectedTab == 0
                   ? 'សេចក្ដីសង្ខេប'
@@ -174,12 +177,12 @@ class _RecordingDetailViewState extends State<RecordingDetailView> {
                   ? 'អត្ថបទសន្ទនា'
                   : 'ជំពូកសំខាន់ៗ',
               style: const TextStyle(
-                fontSize: 23,
+                fontSize: 20,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             _DetailContent(selectedTab: _selectedTab),
           ],
         ),
@@ -237,8 +240,8 @@ class _HeaderAction extends StatelessWidget {
       shape: const CircleBorder(),
       child: IconButton(
         onPressed: onPressed,
-        icon: Icon(icon, color: AppColors.navy, size: 23),
-        constraints: const BoxConstraints.tightFor(width: 54, height: 54),
+        icon: Icon(icon, color: AppColors.navy, size: 20),
+        constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       ),
     );
   }
@@ -324,8 +327,7 @@ class _PlaybackCardState extends State<_PlaybackCard> {
     }
 
     try {
-      final source = kIsWeb ? UrlSource(path) : DeviceFileSource(path);
-      await _player.play(source);
+      await _player.play(DeviceFileSource(path));
     } catch (error) {
       _showPlaybackError('$error');
     }
@@ -376,25 +378,25 @@ class _PlaybackCardState extends State<_PlaybackCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
         children: [
           SizedBox(
-            height: 150,
+            height: 120,
             child: CustomPaint(
               painter: _DetailWaveformPainter(progress: _progress),
-              size: const Size(double.infinity, 150),
+              size: const Size(double.infinity, 120),
             ),
           ),
           Row(
@@ -403,20 +405,20 @@ class _PlaybackCardState extends State<_PlaybackCard> {
               Text(
                 _format(_position),
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
               ),
               Text(
                 _format(_totalDuration),
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -424,20 +426,20 @@ class _PlaybackCardState extends State<_PlaybackCard> {
                 onPressed: () => _seekBy(const Duration(seconds: -10)),
                 icon: const Icon(Icons.replay_10_rounded),
                 color: const Color(0xFF687A95),
-                iconSize: 34,
+                iconSize: 30,
               ),
-              const SizedBox(width: 22),
+              const SizedBox(width: 14),
               Container(
-                width: 84,
-                height: 84,
+                width: 72,
+                height: 72,
                 decoration: BoxDecoration(
                   color: AppColors.navy,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.navy.withValues(alpha: 0.18),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
+                      color: AppColors.navy.withValues(alpha: 0.16),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -447,15 +449,15 @@ class _PlaybackCardState extends State<_PlaybackCard> {
                     _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   ),
                   color: Colors.white,
-                  iconSize: 40,
+                  iconSize: 34,
                 ),
               ),
-              const SizedBox(width: 22),
+              const SizedBox(width: 14),
               IconButton(
                 onPressed: () => _seekBy(const Duration(seconds: 10)),
                 icon: const Icon(Icons.forward_10_rounded),
                 color: const Color(0xFF687A95),
-                iconSize: 34,
+                iconSize: 30,
               ),
             ],
           ),
@@ -540,11 +542,11 @@ class _DetailTabs extends StatelessWidget {
     const labels = ['សង្ខេប', 'អត្ថបទសន្ទនា', 'ការកត់ចំណាំ'];
 
     return Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color(0xFFD7DCE7), width: 1.5),
-        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFD7DCE7)),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: List.generate(labels.length, (index) {
@@ -554,17 +556,17 @@ class _DetailTabs extends StatelessWidget {
               onTap: () => onChanged(index),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                height: 56,
+                height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: selected ? AppColors.navy : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
                   labels[index],
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: selected ? Colors.white : AppColors.textPrimary,
                   ),
@@ -594,23 +596,23 @@ class _DetailContent extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.035),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Text(
         content,
         style: const TextStyle(
-          fontSize: 18,
-          height: 1.65,
+          fontSize: 16,
+          height: 1.55,
           color: AppColors.textPrimary,
         ),
       ),

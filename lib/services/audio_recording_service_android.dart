@@ -54,7 +54,7 @@ class _AndroidAudioRecordingService implements AudioRecordingService {
     final permissionRecorder = AudioRecorder();
     try {
       if (!await permissionRecorder.hasPermission()) {
-        throw StateError('Microphone permission was denied.');
+        throw const MicrophonePermissionDeniedException();
       }
     } finally {
       await permissionRecorder.dispose();
@@ -216,22 +216,22 @@ class _UnsupportedAudioRecordingService implements AudioRecordingService {
 
   @override
   Future<void> start() => Future.error(
-    UnsupportedError('Audio recording is supported on Android and web.'),
+    UnsupportedError('Audio recording is supported on Android only.'),
   );
 
   @override
   Future<void> pause() => Future.error(
-    UnsupportedError('Audio recording is supported on Android and web.'),
+    UnsupportedError('Audio recording is supported on Android only.'),
   );
 
   @override
   Future<void> resume() => Future.error(
-    UnsupportedError('Audio recording is supported on Android and web.'),
+    UnsupportedError('Audio recording is supported on Android only.'),
   );
 
   @override
   Future<String?> stop() => Future.error(
-    UnsupportedError('Audio recording is supported on Android and web.'),
+    UnsupportedError('Audio recording is supported on Android only.'),
   );
 
   @override

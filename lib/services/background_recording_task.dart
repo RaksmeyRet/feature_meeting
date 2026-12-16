@@ -18,10 +18,6 @@ class BackgroundRecordingTaskHandler extends TaskHandler {
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
     try {
-      if (!await _recorder.hasPermission()) {
-        throw StateError('Microphone permission was denied.');
-      }
-
       final directory = await getApplicationSupportDirectory();
       final recordingsDirectory = Directory(
         '${directory.path}${Platform.pathSeparator}recordings',
@@ -31,6 +27,7 @@ class BackgroundRecordingTaskHandler extends TaskHandler {
       final fileName = 'recording_${DateTime.now().millisecondsSinceEpoch}.m4a';
       final audioPath =
           '${recordingsDirectory.path}${Platform.pathSeparator}$fileName';
+      // Permission is checked on the UI isolate, which has an Android Activity.
       await _recorder.start(
         const RecordConfig(encoder: AudioEncoder.aacLc),
         path: audioPath,
